@@ -66,45 +66,13 @@ NEAT sits in a unique position: its evolved topology stays compact enough to be 
 
 ---
 
-## 🌟 Features
+## 🗺️ How it works
 
-  🧬 **NEAT** evolves both topology and weights — no fixed architecture, no backpropagation
-
-  👁️ **Live visualization** — best agent displayed in real-time during training
-
-  📈 **Excel tracking** — score and loss logged to `.xlsx` per generation
-
-  🔍 **Manual interpretability** — strategy manually extracted from the evolved network
-
-  💾 **Auto-save** — best genome checkpointed automatically
-
-  🧪 **Configurable** — mutation rates, population size, and speciation params via `config.txt`
-
-  🔬 **Full XAI suite** — 4 independent analysis scripts
-
----
-
-## ⚙️ How it works
-
-  🕹️ The AI controls a snake in a classic grid-based [Snake game](https://github.com/Thibault-GAREL/snake_game). At each step, it receives a **state vector of 16 features** (8 wall distances + 8 food distances) and outputs one of 4 actions (UP, RIGHT, DOWN, LEFT) using **tanh activations** throughout the evolved network.
-
-  🧬 **Evolution** : a population of 100 genomes evolves over generations. Each genome encodes both the weights and the topology of a neural network. At each generation, the best performers survive and reproduce — passing on their successful connections and nodes, plus random mutations.
-
-  👁️ **Live visualization** shows the best-performing snake in real-time as evolution progresses. Early generations play poorly but the population improves quickly through speciation — protecting novel topologies long enough for them to develop.
-
-  📈 **Excel tracking** logs score and loss per generation for post-training analysis.
-
-  🔍 **Manual strategy extraction** : once training converges, the evolved network is small enough to read directly. Unused connections are pruned to reveal the core decision logic — a step impossible for the larger models that follow in this series.
-
----
-
-## 🗺️ Network Architecture
-
-⏳ Training takes time – early generations play poorly but evolve quickly. I train it approximately 15h and the best score is more than 20 apples. It can also **adapt** to different areas. Here is the best neural network :
+Training takes time, early generations play poorly but evolve quickly. I train it approximately 15h and the best score is more than 20 apples. It can also **adapt** to different areas. Here is the best neural network :
 
 ![NN_snake](Images/network_graph.png)
 
-🧪 You can adjust mutation rates, population size, and other parameters in the NEAT config file.
+You can adjust mutation rates, population size, and other parameters in the NEAT config file.
 
 <details>
 <summary>📸 See the neural network analysis</summary>
@@ -145,6 +113,17 @@ NEAT sits in a unique position: its evolved topology stays compact enough to be 
 | 1 | `RIGHT` |
 | 2 | `DOWN` |
 | 3 | `LEFT` |
+
+</details>
+
+<details>
+<summary>⚙️ <b>How it works, step by step</b></summary>
+
+- The AI controls a snake in a classic grid-based [Snake game](https://github.com/Thibault-GAREL/snake_game). At each step, it receives a **state vector of 16 features** (8 wall distances + 8 food distances) and outputs one of 4 actions (UP, RIGHT, DOWN, LEFT) using **tanh activations** throughout the evolved network.
+- **Evolution** : a population of 100 genomes evolves over generations. Each genome encodes both the weights and the topology of a neural network. At each generation, the best performers survive and reproduce, passing on their successful connections and nodes, plus random mutations.
+- **Live visualization** shows the best-performing snake in real-time as evolution progresses. Early generations play poorly but the population improves quickly through speciation, protecting novel topologies long enough for them to develop.
+- **Excel tracking** logs score and loss per generation for post-training analysis.
+- **Manual strategy extraction** : once training converges, the evolved network is small enough to read directly. Unused connections are pruned to reveal the core decision logic, a step impossible for the larger models that follow in this series.
 
 </details>
 
