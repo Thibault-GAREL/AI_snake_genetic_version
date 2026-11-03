@@ -16,12 +16,13 @@
 
 ## 📝 Project Description
 
-This project is the **first entry** in my Snake AI series :
+This project is the **first AI** of my Snake AI series :
 
 - 🎮 The Snake game itself : [snake_game](https://github.com/Thibault-GAREL/snake_game)
 - 🌳 Second AI version using Decision Trees : [AI_snake_decision_tree_version](https://github.com/Thibault-GAREL/AI_snake_decision_tree_version)
 - 🤖 Third AI version using Deep Q-Learning : [AI_snake_DQN_version](https://github.com/Thibault-GAREL/AI_snake_DQN_version)
 - 🎯 Fourth AI version using PPO : [AI_snake_PPO_version](https://github.com/Thibault-GAREL/AI_snake_PPO_version)
+- 🌍 Fifth AI version using a World Model (JEPA + latent MPC) : [AI_snake_world_model_version](https://github.com/Thibault-GAREL/AI_snake_world_model_version)
 
 This project features an AI that learns to play Snake using the **NEAT (NeuroEvolution of Augmenting Topologies)** algorithm. No hardcoded strategies — the agent improves over generations through genetic mutations and natural selection. 🧬🤖 The agent receives a **state vector of 16 features** (8 wall distances + 8 food distances) and evolves both the network topology and weights simultaneously, unlike gradient-based approaches.
 
@@ -57,10 +58,11 @@ A key conceptual framework underlying the whole project series:
 
 | Box type | Definition | Example |
 | -------- | ---------- | ------- |
-| ⬜ White box | Fully readable logic — policy extractable directly | Q-table (tabular Q-learning) |
-| 🔲 Grey box | Transparent structure, unreadable complexity | XGBoost (80k–200k nodes) |
+| ⬜ White box | Fully readable logic, policy extractable directly | Q-table (tabular Q-learning) |
+| 🟨 Grey box | Transparent structure, unreadable complexity | XGBoost (80k to 200k nodes) |
 | ⬛ Black box | Opaque internals despite good performance | DQL, PPO |
-| 🟩 NEAT | Small enough for manual inspection + XAI | **This repo** |
+| 🟩 NEAT | Small enough for manual inspection + XAI | **NEAT (16 inputs, evolved topology)** (this repo) |
+| 🌍 World Model | Opaque latent, but **readable decision process** | Imagined rollouts + predicted reward / death |
 
 NEAT sits in a unique position: its evolved topology stays compact enough to be read directly, making it the ideal entry point before applying automated XAI tools. The manual strategy extraction (see below) is only possible because of this compactness — and the contrast with later experiments makes the black box problem concrete and tangible.
 
@@ -158,32 +160,32 @@ From this simplified view, the following strategy can be extracted manually:
 
 ---
 
-## 🆚 Comparison — 4 Snake AI approaches
+## 🆚 Comparison of the 5 Snake AI approaches
 
-This project is part of a series of **4 Snake AI implementations** using different AI paradigms on the same game :
+This project is part of a series of **5 Snake AI implementations** using different AI paradigms on the same game. The first four are **model-free** (they learn a policy or a value), the World Model is the only **model-based** one (it learns the dynamics and plans) :
 
-| Aspect | 🧬 [NEAT](https://github.com/Thibault-GAREL/AI_snake_genetic_version) ★ | 🌳 [Decision Tree](https://github.com/Thibault-GAREL/AI_snake_decision_tree_version) | 🤖 [DQL (DQN)](https://github.com/Thibault-GAREL/AI_snake_DQN_version) | 🎯 [PPO](https://github.com/Thibault-GAREL/AI_snake_PPO_version) |
-| --- | --- | --- | --- | --- |
-| **Paradigm** | Evolutionary | Imitation Learning | Reinforcement Learning | Reinforcement Learning |
-| **Algorithm type** | Neuroevolution | Supervised (XGBoost + DAgger) | Off-policy (Q-learning) | On-policy (Actor-Critic) |
-| **Architecture** | 16 → ~28 hidden (final, evolved) → 4 | 26 → 1 600 trees (400×4) → 4 | 28 → 256 → 256 → 128 → 4 | 28 → 256 → 256 → {128→4 (π), 128→1 (V)} |
-| **Model complexity** | ~200–500 params (evolves) | ~80k–200k decision nodes | ~140k params | ~145k params |
-| **Exploration** | Genetic mutations + speciation | DAgger oracle (β : 0.8 → 0.05) | ε-greedy (1.0 → 0.01) | Entropy bonus (coef 0.05) |
-| **Memory / Buffer** | Population (100 genomes) | Supervised buffer (300 000) | Experience Replay (100 000) | Rollout buffer (2 048 steps) |
-| **Batch** | — (full population eval.) | Full dataset per round | 128 | 64 |
-| **Training time** | **~15 h** | **~12 min (GPU)** | **~2.5 h (GPU)** | **~3 h (GPU)** |
-| **Max score** | **> 20** | **43** | **45** | **64** |
-| **Mean score** | **10** | **22.77** | **22.60** | **38.67** |
-| **GPU support** | ❌ | ✅ | ✅ | ✅ |
-| **Sample efficiency** | 🔴 Low | 🟢 High | 🟡 Medium | 🔴 Low |
-| **Generalization** | 🟡 Medium | 🔴 Low | 🟡 Medium | 🟢 High |
-| **Intrinsic interpretability** | 🟡 Low | 🟡 Medium (ensemble = grey box) | 🔴 Black box | 🔴 Black box |
+| Aspect | 🧬 [NEAT](https://github.com/Thibault-GAREL/AI_snake_genetic_version) ★ | 🌳 [Decision Tree](https://github.com/Thibault-GAREL/AI_snake_decision_tree_version) | 🤖 [DQL (DQN)](https://github.com/Thibault-GAREL/AI_snake_DQN_version) | 🎯 [PPO](https://github.com/Thibault-GAREL/AI_snake_PPO_version) | 🌍 [World Model](https://github.com/Thibault-GAREL/AI_snake_world_model_version) |
+| --- | --- | --- | --- | --- | --- |
+| **Paradigm** | Evolutionary | Imitation Learning | Reinforcement Learning | Reinforcement Learning | Self-supervised + planning |
+| **Algorithm type** | Neuroevolution | Supervised (XGBoost + DAgger) | Off-policy (Q-learning) | On-policy (Actor-Critic) | World model (JEPA + MPC) |
+| **Architecture** | 16 → ~28 hidden (final, evolved) → 4 | 26 → 1 600 trees (400×4) → 4 | 28 → 256 → 256 → 128 → 4 | 28 → 256 → 256 → {128→4 (π), 128→1 (V)} | 3×8×16 → CNN → 128 latent → MLP predictor + reward/done heads |
+| **Model complexity** | ~200 to 500 params (evolves) | ~80k to 200k decision nodes | ~140k params | ~145k params | ~1.4M params |
+| **Exploration** | Genetic mutations + speciation | DAgger oracle (β : 0.8 → 0.05) | ε-greedy (1.0 → 0.01) | Entropy bonus (coef 0.05) | ε-greedy data collection (offline) + MPC search |
+| **Memory / Buffer** | Population (100 genomes) | Supervised buffer (300 000) | Experience Replay (100 000) | Rollout buffer (2 048 steps) | Transition dataset (100 000) |
+| **Batch** | N/A (full population eval.) | Full dataset per round | 128 | 64 | 256 |
+| **Training time** | **~15 h** | **~12 min (GPU)** | **~2.5 h (GPU)** | **~3 h (GPU)** | **~1 min (GPU)** |
+| **Max score** | **> 20** | **43** | **45** | **64** | **17** |
+| **Mean score** | **10** | **22.77** | **22.60** | **38.67** | **7.8** |
+| **GPU support** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Sample efficiency** | 🔴 Low | 🟢 High | 🟡 Medium | 🔴 Low | 🟢 High (model-based) |
+| **Generalization** | 🟡 Medium | 🔴 Low | 🟡 Medium | 🟢 High | 🟢 High (raw grid + dynamics) |
+| **Intrinsic interpretability** | 🟡 Low | 🟡 Medium (ensemble = grey box) | 🔴 Black box | 🔴 Black box | 🟡 Medium (latent opaque, but imagined rollouts + reward/done are inspectable) |
 
-> ★ = current repository
-> Each project includes an XAI suite of 4 analysis scripts.
+> ★ = current repository. NEAT, Decision Tree, DQL and PPO each ship an XAI suite of 4 analysis scripts, the World Model ships latent diagnostics instead (collapse monitor, drift, UMAP).
+> The World Model has the lowest score of the series, but it is the only agent that **never learns a policy** (it plays purely by planning) and it trains in a fraction of the time.
 
 <details>
-<summary>📅 Development timeline — Gantt chart</summary>
+<summary>📅 Development timeline (Gantt chart)</summary>
 
 ![Gantt](Images/gantt_mineur.png)
 
@@ -293,16 +295,17 @@ One hidden node behaves as a constant — saturated at tanh ≈ +1 across all ga
 The agent settled on a rotation pattern: when food is detected in a given direction, it curves toward it in a roughly circular arc. This works well in open space — the agent is rarely uncertain about what to do. But it fails catastrophically when the snake's own body lies in the rotation path, which is why mean score plateaus at ~10. The strategy is **emergent** (never programmed), **interpretable** (readable from the graph), and **brittle** (cannot generalize to self-avoidance).
 
 **XAI as a baseline for the whole series**
-The tools used here — permutation importance, weight analysis, SHAP, activation profiling — are applied to all 4 agents in this series. NEAT serves as the ground truth: because the manual and algorithmic interpretations agree, we can trust the tools when they reveal things that cannot be verified by hand in the later, larger models.
+The tools used here (permutation importance, weight analysis, SHAP, activation profiling) are applied to the four model-free agents in this series. NEAT serves as the ground truth: because the manual and algorithmic interpretations agree, we can trust the tools when they reveal things that cannot be verified by hand in the later, larger models.
 
-### Learned strategy comparison across the 4 experiments
+### Learned strategy comparison across the 5 experiments
 
-| Agent | Strategy type | Most influential feature |
-| ----- | ------------- | ------------------------ |
+| Agent | Strategy type | Most influential signal |
+| ----- | ------------- | ----------------------- |
 | **NEAT** | **Circular, food-chasing, fixed** | **`food_N` (food distance North)** |
 | Decision Tree | Reactive, danger-aware, adaptive | `ΔFood Y` + `Danger E/W` |
 | DQL | Size-aware, body-anticipating | `Length` + `ΔFood X/Y` |
 | PPO | Symmetric risk, end-game anticipation | `Danger binary` (all directions) |
+| World Model | Model-based, plans toward the current apple, survival-weighted | No hand-crafted feature at all. The latent self-organizes by length and apple-relative position (UMAP) |
 
 ---
 
